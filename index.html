@@ -6,6 +6,7 @@
 <title>Course Development &amp; Design Process — Shared Model</title>
 <style>
   :root{
+    color-scheme: light dark;
     --bg:#ffffff; --fg:#1f2430; --muted:#5b6472; --line:#e3e7ee;
     --accent:#2b5c8a; --accent-soft:#eaf1f8; --sidebar:#f6f8fb;
     --gate:#fff6e5; --gate-line:#e8c98a; --chip:#eef2f7;
@@ -16,7 +17,7 @@
     --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
   }
   @media (prefers-color-scheme: dark){
-    :root{
+    :root:not([data-theme="light"]):not([data-theme="dark"]){
       --bg:#14171d; --fg:#e7ebf2; --muted:#9aa4b4; --line:#2a2f3a;
       --accent:#7db0e0; --accent-soft:#1c2a3a; --sidebar:#171b22;
       --gate:#2a2415; --gate-line:#6b5726; --chip:#222834;
@@ -24,6 +25,14 @@
       --shadow:0 1px 3px rgba(0,0,0,.4),0 6px 24px rgba(0,0,0,.35);
     }
   }
+  :root[data-theme="light"]{ color-scheme:light; }
+  :root[data-theme="dark"]{ color-scheme:dark;
+      --bg:#14171d; --fg:#e7ebf2; --muted:#9aa4b4; --line:#2a2f3a;
+      --accent:#7db0e0; --accent-soft:#1c2a3a; --sidebar:#171b22;
+      --gate:#2a2415; --gate-line:#6b5726; --chip:#222834;
+      --tbl-head:#1d2430; --tbl-zebra:#171b22;
+      --shadow:0 1px 3px rgba(0,0,0,.4),0 6px 24px rgba(0,0,0,.35);
+    }
   *{box-sizing:border-box}
   html{scroll-behavior:smooth}
   body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--sans);
@@ -114,7 +123,8 @@
     border-radius:8px;font-family:var(--sans);font-size:12.5px;line-height:1.42;font-weight:400;
     box-shadow:0 6px 22px rgba(0,0,0,.28);pointer-events:none;opacity:0;transition:opacity .12s}
   #tip.show{opacity:1}
-  @media (prefers-color-scheme: dark){#tip{background:#2a3340;border:1px solid #3a4452}}
+  @media (prefers-color-scheme: dark){:root:not([data-theme="light"]):not([data-theme="dark"]) #tip{background:#2a3340;border:1px solid #3a4452}}
+  :root[data-theme="dark"] #tip{background:#2a3340;border:1px solid #3a4452}
 
   .key{color:var(--muted);font-size:13px;margin:8px 0}
   .pill{display:inline-block;border:1px solid var(--gate-line);background:var(--gate);
@@ -205,7 +215,10 @@
   .save-resume>strong{font-size:14px}
   .howto-list{margin:6px 0 10px;padding-left:20px}
   .howto-list li{margin:3px 0}
+  .icon-btn{font-size:14px;line-height:1;padding:6px 10px}
 </style>
+<script>try{var _m=localStorage.getItem('cddp-theme');if(_m==='light'||_m==='dark')document.documentElement.setAttribute('data-theme',_m);}catch(e){}
+</script>
 </head>
 <body class="review">
 <div class="scrim" id="scrim"></div>
@@ -256,6 +269,7 @@
         <button class="btn primary" id="exportBtn">Export feedback</button>
         <button class="btn" id="expandAll">Expand all</button>
         <button class="btn" id="collapseAll">Collapse all</button>
+        <button class="btn icon-btn" id="themeToggle" aria-label="Theme" title="Theme: System — click to change">🖥</button>
       </div>
     </div>
 
@@ -1011,6 +1025,15 @@
   document.addEventListener('change',onEdit);
   fbRestore();fbRefresh();
   if(!gv('rv-date'))sv('rv-date',new Date().toISOString().slice(0,10));
+
+  // ---- Theme (System / Light / Dark) ----
+  const THEMEKEY='cddp-theme';
+  function updateThemeBtn(m){const b=document.getElementById('themeToggle');if(!b)return;const ic={system:'🖥',light:'☀',dark:'🌙'},nm={system:'System',light:'Light',dark:'Dark'};b.textContent=ic[m]||'🖥';b.title='Theme: '+(nm[m]||'System')+' — click to change';b.setAttribute('aria-label','Theme: '+(nm[m]||'System'));}
+  function applyTheme(m){const r=document.documentElement;if(m==='light'||m==='dark')r.setAttribute('data-theme',m);else r.removeAttribute('data-theme');try{localStorage.setItem(THEMEKEY,m);}catch(e){}updateThemeBtn(m);}
+  (function(){let m='system';try{m=localStorage.getItem(THEMEKEY)||'system';}catch(e){}applyTheme(m);
+    const tb=document.getElementById('themeToggle');
+    tb&&tb.addEventListener('click',()=>{const o=['system','light','dark'];let c='system';try{c=localStorage.getItem(THEMEKEY)||'system';}catch(e){}applyTheme(o[(o.indexOf(c)+1)%3]);});
+  })();
 </script>
 
 </body>
